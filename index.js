@@ -4,16 +4,16 @@ const cors = require('cors');
 const app = express();
 
 // Middleware wajib
-app.use(cors()); // Mengizinkan request dari frontend
-app.use(express.json()); // Memparsing request body berupa JSON
+app.use(cors());
+app.use(express.json());
 
-// In-memory storage (Data akan reset jika server restart)
+// In-memory storage
 let ideas = [
-  { id: 1, text: "Bikin sistem ujian pakai IRT" },
-  { id: 2, text: "Deploy Next.js ke Vercel" }
+  { id: 1, text: "Bikin sistem ujian pakai IRT", createdAt: new Date() },
+  { id: 2, text: "Deploy Next.js ke Vercel", createdAt: new Date() }
 ];
 
-// Endpoint 1: Health check (untuk memastikan server jalan di Railway)
+// Endpoint 1: Health check
 app.get('/', (req, res) => {
   res.send('QuickIdeas API is running smoothly!');
 });
@@ -23,7 +23,7 @@ app.get('/api/ideas', (req, res) => {
   res.json(ideas);
 });
 
-// Endpoint 3: Menambahkan ide baru
+// Endpoint 3: Menambahkan ide baru ( SUDAH DITAMBAH TIMESTAMP)
 app.post('/api/ideas', (req, res) => {
   const { text } = req.body;
   
@@ -33,14 +33,15 @@ app.post('/api/ideas', (req, res) => {
 
   const newIdea = {
     id: Date.now(),
-    text: text
+    text: text,
+    createdAt: new Date() // (TIMESTAMP)
   };
   
   ideas.push(newIdea);
-  res.status(201).json(newIdea); // 201 Created
+  res.status(201).json(newIdea);
 });
 
-// Konfigurasi Port dinamis untuk Railway
+// Port
 const PORT = process.env.PORT || 5009;
 app.listen(PORT, () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
